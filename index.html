@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Flashcards — Set 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card-bg: #141414;
+    --card-border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent2: #7eb8a4;
+    --text: #e8e0d4;
+    --muted: #6b6560;
+    --flip-speed: 0.6s;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(200, 169, 110, 0.04) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(126, 184, 164, 0.04) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  header h1 span {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  header p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .counter {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 8px 16px;
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+  }
+
+  .counter span { color: var(--accent); font-weight: 500; }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(200, 169, 110, 0.05);
+  }
+
+  .btn.primary:hover { background: rgba(200, 169, 110, 0.12); }
+
+  .scene {
+    width: min(500px, 90vw);
+    height: 300px;
+    perspective: 1200px;
+    cursor: pointer;
+    margin-bottom: 36px;
+    animation: cardIn 0.4s ease;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform var(--flip-speed) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: var(--card-bg);
+  }
+
+  .card-face::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgba(200,169,110,0.03) 0%, transparent 50%, rgba(126,184,164,0.02) 100%);
+    pointer-events: none;
+  }
+
+  .card-front .tag {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .card-front .word {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  .card-front .hint {
+    position: absolute;
+    bottom: 20px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .card-back { transform: rotateY(180deg); }
+
+  .card-back .tag {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    font-size: 0.65rem;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .card-back .word {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .card-back .definition {
+    font-size: 0.85rem;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 50px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    border-color: var(--card-border);
+    color: var(--muted);
+  }
+
+  .grid-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .word-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 600px;
+  }
+
+  .word-chip {
+    font-size: 0.7rem;
+    padding: 6px 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .word-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .word-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(200, 169, 110, 0.08); }
+  .word-chip.seen { color: var(--accent2); border-color: rgba(126, 184, 164, 0.3); }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vocab <span>Cards</span></h1>
+  <p>Set 2 — Click a card to reveal its definition</p>
+</header>
+
+<div class="controls">
+  <div class="counter">Card <span id="currentNum">1</span> of <span id="totalNum">30</span></div>
+  <button class="btn primary" onclick="shuffleCards()">Shuffle</button>
+  <button class="btn" onclick="resetCards()">Reset</button>
+</div>
+
+<div class="scene" onclick="flipCard()" id="scene">
+  <div class="card" id="card">
+    <div class="card-face card-front">
+      <div class="tag">Term</div>
+      <div class="word" id="frontWord"></div>
+      <div class="hint">click to reveal</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="tag">Definition</div>
+      <div class="word" id="backWord"></div>
+      <div class="definition" id="backDef"></div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-row">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">←</button>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">→</button>
+</div>
+
+<div class="grid-title">All Words</div>
+<div class="word-grid" id="wordGrid"></div>
+
+<script>
+const words = [
+  { word: "adulterate", def: "damage the quality of; corrupt" },
+  { word: "advocate", def: "support; be in favor of" },
+  { word: "aggrandize", def: "enhance one's power or standing" },
+  { word: "alacrity", def: "eagerness to do something" },
+  { word: "ambivalent", def: "having conflicting emotions; unsure" },
+  { word: "ameliorate", def: "improve a bad feeling or bad situation" },
+  { word: "amenable", def: "receptive to change; responsive to" },
+  { word: "anachronistic", def: "of the wrong time or era" },
+  { word: "audacious", def: "bold; unafraid of risks; rude" },
+  { word: "avaricious", def: "greedy; always wanting more" },
+  { word: "banal", def: "unoriginal and dull; lacking creativity" },
+  { word: "benign", def: "harmless; kind-hearted" },
+  { word: "brazen", def: "shameless and excessively forward" },
+  { word: "calumny", def: "slander and defamation" },
+  { word: "candid", def: "honest; without deception" },
+  { word: "castigate", def: "scold someone harshly" },
+  { word: "caustic", def: "hostile and bitter; corrosive" },
+  { word: "construe", def: "understand something subjectively" },
+  { word: "contrite", def: "feeling regretful or guilty" },
+  { word: "convoluted", def: "difficult to understand or follow" },
+  { word: "covet", def: "strongly desire; yearn for" },
+  { word: "craven", def: "lacking bravery; weak-kneed" },
+  { word: "decorum", def: "politeness and proper behavior" },
+  { word: "deft", def: "highly proficient; skilled" },
+  { word: "demur", def: "hesitate or object; express doubt" },
+  { word: "derivative", def: "based on someone else's work" },
+  { word: "desiccate", def: "dry out; remove all moisture" },
+  { word: "diatribe", def: "an angry rant; verbal abuse" },
+  { word: "incredulous", def: "doubtful and disbelieving" },
+  { word: "ingenuous", def: "naive and lacking experience" }
+];
+
+let deck = [...words];
+let current = 0;
+let seen = new Set();
+let flipped = false;
+
+function render() {
+  const w = deck[current];
+  document.getElementById('frontWord').textContent = w.word;
+  document.getElementById('backWord').textContent = w.word;
+  document.getElementById('backDef').textContent = w.def;
+  document.getElementById('currentNum').textContent = current + 1;
+  document.getElementById('totalNum').textContent = deck.length;
+
+  const card = document.getElementById('card');
+  card.classList.remove('flipped');
+  flipped = false;
+
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === deck.length - 1;
+
+  document.querySelectorAll('.word-chip').forEach((chip, i) => {
+    chip.classList.toggle('active', deck[i].word === w.word);
+  });
+}
+
+function flipCard() {
+  const card = document.getElementById('card');
+  flipped = !flipped;
+  card.classList.toggle('flipped', flipped);
+  seen.add(deck[current].word);
+  updateGrid();
+}
+
+function navigate(dir) {
+  current = Math.max(0, Math.min(deck.length - 1, current + dir));
+  render();
+}
+
+function shuffleCards() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  buildGrid();
+  render();
+}
+
+function resetCards() {
+  deck = [...words];
+  current = 0;
+  seen.clear();
+  buildGrid();
+  render();
+}
+
+function buildGrid() {
+  const grid = document.getElementById('wordGrid');
+  grid.innerHTML = '';
+  deck.forEach((w, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'word-chip' + (seen.has(w.word) ? ' seen' : '');
+    chip.textContent = w.word;
+    chip.onclick = () => { current = i; render(); };
+    grid.appendChild(chip);
+  });
+}
+
+function updateGrid() {
+  document.querySelectorAll('.word-chip').forEach((chip, i) => {
+    if (seen.has(deck[i].word)) chip.classList.add('seen');
+  });
+}
+
+buildGrid();
+render();
+</script>
+</body>
+</html>
